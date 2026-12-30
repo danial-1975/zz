@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glowing Lilies</title>
+<meta name="claude:search" content="A full-screen looping animation of two glowing pink lilies and a bud growing from the ground and blooming, drawn from tens of thousands of text characters on black. ASCII art, generative flower art. Click to pause or play.">
+<style>
+  html, body { margin: 0; background: #040203; }
+  video { display: block; width: 100vw; height: 100vh; height: 100dvh; object-fit: contain; cursor: pointer; }
+</style>
+</head>
+<body>
+<video id="v" src="glowing_lilies.mp4" autoplay muted loop playsinline tabindex="0"
+       aria-label="Animation of glowing lilies, drawn from text characters, growing and blooming. Click to pause or play."></video>
+<script>
+{
+  const v = document.getElementById('v');
+  const toggle = () => v.paused ? v.play() : v.pause();
+  v.addEventListener('click', () => { if (!v.controls) toggle(); });
+  v.addEventListener('keydown', e => { if (e.key === ' ' && !v.controls) { e.preventDefault(); toggle(); } });
+  // If the browser blocks autoplay (e.g. iPhone low-power mode), show the normal play button.
+  v.play().catch(() => { v.controls = true; });
+}
+</script>
+</body>
+</html>
