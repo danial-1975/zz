@@ -4,23 +4,40 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Glowing Lilies</title>
-<meta name="claude:search" content="A full-screen looping animation of two glowing pink lilies and a bud growing from the ground and blooming, drawn from tens of thousands of text characters on black. ASCII art, generative flower art. Click to pause or play.">
+<meta name="claude:search" content="A full-screen looping animation of glowing pink lilies growing from the ground and blooming, drawn from tens of thousands of text characters on black. ASCII art, generative flower art. Click to pause or play.">
 <style>
   html, body { margin: 0; background: #040203; }
   video { display: block; width: 100vw; height: 100vh; height: 100dvh; object-fit: contain; cursor: pointer; }
+  .wide video { object-fit: cover; }
+  #hud { display: none; position: fixed; left: 5.2vmin; bottom: 5.2vmin; pointer-events: none; white-space: pre;
+         font: clamp(13px, 2.3vmin, 24px)/1.45 Consolas, "JetBrains Mono", "Courier New", Menlo, monospace;
+         color: #b4b4b4; text-shadow: 0 0 3px #040203, 0 0 8px #040203, 0 0 14px #040203; }
+  #hud b { font-weight: 400; color: #ebe1e6; }
+  .wide #hud { display: block; }
 </style>
 </head>
 <body>
-<video id="v" src="glowing_lilies.mp4" autoplay muted loop playsinline tabindex="0"
+<video id="v" autoplay muted loop playsinline tabindex="0"
        aria-label="Animation of glowing lilies, drawn from text characters, growing and blooming. Click to pause or play."></video>
+<div id="hud"><b>This is how I see you Zahra</b>
+<span id="stats"></span></div>
 <script>
 {
-  const v = document.getElementById('v');
-  const toggle = () => v.paused ? v.play() : v.pause();
+  const v = document.getElementById('v'), stats = document.getElementById('stats');
+  const COUNTS = [[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,6],[0,0,50],[0,0,100],[0,0,154],[0,0,222],[0,0,301],[0,0,389],[0,0,506],[0,0,646],[0,0,851],[0,0,1078],[0,0,1351],[0,0,1710],[0,0,2132],[0,0,2587],[0,0,3123],[0,0,3730],[0,0,4369],[0,0,5075],[0,0,5824],[0,0,6605],[0,0,7479],[0,0,8377],[0,0,9353],[0,0,10306],[0,0,11279],[0,0,12250],[0,0,13188],[0,0,14159],[0,1,15127],[0,1,16079],[0,2,16989],[0,3,17857],[0,4,18710],[0,5,19597],[0,6,20387],[0,7,21128],[0,9,21913],[0,10,22645],[0,12,23477],[0,14,24432],[1,16,25372],[1,18,26339],[2,20,27385],[2,22,28767],[3,24,30494],[3,26,32203],[4,28,34011],[5,30,35731],[6,33,37331],[8,35,38776],[9,38,40110],[10,40,41722],[12,43,43383],[14,45,45211],[15,48,46663],[17,50,47848],[19,52,49144],[21,55,50344],[23,57,51656],[26,60,52922],[28,62,54142],[30,65,55284],[32,67,56133],[35,70,57162],[37,72,58235],[40,74,59304],[42,76,60146],[45,78,60954],[47,80,61976],[49,82,63033],[52,84,63978],[54,86,64614],[57,88,65398],[59,90,66172],[62,91,66998],[64,93,67771],[66,94,68166],[68,95,68462],[71,96,68919],[73,97,69519],[75,98,70010],[77,99,70614],[79,99,70985],[81,100,71430],[82,100,71762],[84,100,72061],[86,100,72333],[87,100,72707],[88,100,72963],[89,100,73164],[91,100,73272],[91,100,73406],[92,100,73672],[93,100,73896],[94,100,74064],[94,100,74246],[95,100,74519],[95,100,74828],[95,100,75224],[96,100,75542],[96,100,75958],[96,100,76253],[96,100,76266],[96,100,76333],[96,100,76338],[96,100,76396],[96,100,76575],[96,100,76951],[96,100,77179],[96,100,77184],[96,100,77219],[96,100,77309],[96,100,77601],[96,100,77839],[96,100,77960],[96,100,78179],[96,100,78448],[96,100,78668],[96,100,78719],[96,100,78689],[96,100,78809],[96,100,78900],[96,100,78945],[96,100,78845],[96,100,78837],[96,100,78916],[96,100,78981],[96,100,79023],[96,100,78905],[96,100,78702],[96,100,78612],[96,100,78613],[96,100,78520],[96,100,78589],[96,100,78712],[96,100,78982],[96,100,79156],[96,100,79149],[96,100,78751],[96,100,78467],[96,100,78235],[96,100,78160],[96,100,78045],[96,100,77900],[96,100,77941],[96,100,77937],[96,100,77858],[96,100,77887],[96,100,77865],[96,100,77854],[96,100,77893],[96,100,77792],[96,100,77704],[96,100,77517],[96,100,77468],[96,100,77390],[96,100,77067],[96,100,76780],[96,100,76632],[96,100,76578],[96,100,76478],[96,100,76570],[96,100,76474],[96,100,76453],[96,100,76387],[96,100,76335],[96,100,76187],[96,100,76220],[96,100,76172],[96,100,76105],[96,100,75898],[96,100,75719],[96,100,75714],[96,100,75684],[96,100,75643],[96,100,75615],[96,100,75724],[96,100,75823],[96,100,76045],[96,100,76236]]; // bloom, glow, letters: ten times a second
+  // Tall screens get the original video, laptops and other wide screens get the garden.
+  let wide = null;
+  const play = () => { const p = v.play(); if (p) p.catch(e => { if (e.name === 'NotAllowedError') v.controls = true; }); }; // autoplay blocked: show the normal play button
+  function fit() {
+    const w = innerWidth > innerHeight * 0.95; if (w === wide) return; wide = w;
+    document.documentElement.classList.toggle('wide', w);
+    v.src = w ? 'glowing_lilies_wide.mp4' : 'glowing_lilies.mp4'; play();
+  }
+  addEventListener('resize', fit); fit();
+  const toggle = () => v.paused ? play() : v.pause();
   v.addEventListener('click', () => { if (!v.controls) toggle(); });
   v.addEventListener('keydown', e => { if (e.key === ' ' && !v.controls) { e.preventDefault(); toggle(); } });
-  // If the browser blocks autoplay (e.g. iPhone low-power mode), show the normal play button.
-  v.play().catch(() => { v.controls = true; });
+  setInterval(() => { if (!wide) return; const [b, g, n] = COUNTS[Math.min(COUNTS.length - 1, v.currentTime * 10 | 0)]; stats.textContent = `bloom ${String(b).padStart(3)}%   glow ${String(g).padStart(3)}%\nletters ${n.toLocaleString('en-US')}`; }, 100);
 }
 </script>
 </body>
